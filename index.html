@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI Assistant</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#050b14;
+ color:#e5faff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ padding:20px;
+}
+header{text-align:center;padding:15px}
+header h1{
+ color:#00eaff;
+ letter-spacing:7px;
+ font-size:30px;
+ text-shadow:0 0 18px #00d9ff;
+}
+header p{color:#7899aa;font-size:12px;letter-spacing:3px}
+.core{
+ width:175px;height:175px;
+ border:2px solid #00eaff;
+ border-radius:50%;
+ margin:35px auto;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ box-shadow:0 0 20px #00cfff, inset 0 0 25px #007caa;
+ animation:pulse 2s infinite;
+}
+.core span{font-size:45px;color:#00eaff}
+@keyframes pulse{
+ 50%{box-shadow:0 0 40px #00eaff,inset 0 0 35px #007caa}
+}
+.status{text-align:center;color:#00eaff;font-size:13px}
+.panel{
+ max-width:550px;
+ margin:25px auto;
+ background:#0c1926;
+ border:1px solid #124b61;
+ border-radius:14px;
+ padding:15px;
+}
+#chat{
+ height:220px;
+ overflow-y:auto;
+ font-size:14px;
+ line-height:1.6;
+}
+.msg{margin:10px 0;padding:10px;border-radius:8px}
+.bot{background:#102c3b;color:#7cecff}
+.user{background:#183347;text-align:right}
+.controls{display:flex;gap:8px;margin-top:12px}
+input{
+ flex:1;min-width:0;
+ background:#07121d;
+ border:1px solid #17617a;
+ color:white;padding:13px;
+ border-radius:8px;
+ outline:none;
+}
+button{
+ background:#00cfe8;
+ color:#00131c;
+ border:0;border-radius:8px;
+ padding:12px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.mic{
+ display:block;
+ margin:18px auto;
+ width:65px;height:65px;
+ border-radius:50%;
+ font-size:23px;
+}
+footer{text-align:center;color:#55717e;font-size:11px;margin:30px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>J.A.R.V.I.S</h1>
+<p>PERSONAL AI ASSISTANT</p>
+</header>
+
+<div class="core">
+<span>◉</span>
+</div>
+
+<div class="status" id="status">
+● SYSTEM ONLINE
+</div>
+
+<div class="panel">
+<h3 style="color:#00eaff">JARVIS CHAT</h3>
+
+<div id="chat">
+<div class="msg bot">
+Hello! I am JARVIS. Your assistant interface is ready.
+</div>
+</div>
+
+<div class="controls">
+<input id="message" placeholder="Ask me anything...">
+<button onclick="sendMessage()">SEND</button>
+</div>
+
+<button class="mic" onclick="startVoice()">🎙</button>
+
+<p style="text-align:center;color:#63899b;font-size:11px">
+VOICE ASSISTANT
+</p>
+</div>
+
+<footer>
+JARVIS AI • PERSONAL ASSISTANT • VERSION 1.0
+</footer>
+
+<script>
+const chat=document.getElementById("chat");
+const input=document.getElementById("message");
+const statusText=document.getElementById("status");
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function speak(text){
+ if(!("speechSynthesis" in window)) return;
+ speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.lang="bn-BD";
+ speechSynthesis.speak(speech);
+}
+
+function sendMessage(){
+ const text=input.value.trim();
+ if(!text)return;
+
+ addMessage(text,"user");
+ input.value="";
+
+ const reply="I am JARVIS. My AI brain is not connected yet. Gemini AI will be connected in the next step.";
+
+ setTimeout(()=>{
+ addMessage(reply,"bot");
+ speak(reply);
+ },500);
+}
+
+input.addEventListener("keydown",function(e){
+ if(e.key==="Enter")sendMessage();
+});
+
+function startVoice(){
+ const SpeechRecognition=
+ window.SpeechRecognition || window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition){
+ alert("Voice recognition is not supported in this browser.");
+ return;
+ }
+
+ const recognition=new SpeechRecognition();
+ recognition.lang="bn-BD";
+ recognition.start();
+
+ statusText.textContent="● LISTENING...";
+
+ recognition.onresult=function(event){
+ input.value=event.results[0][0].transcript;
+ statusText.textContent="● SYSTEM ONLINE";
+ sendMessage();
+ };
+
+ recognition.onerror=function(){
+ statusText.textContent="● SYSTEM ONLINE";
+ };
+
+ recognition.onend=function(){
+ statusText.textContent="● SYSTEM ONLINE";
+ };
+}
+</script>
+
+</body>
+</html>
