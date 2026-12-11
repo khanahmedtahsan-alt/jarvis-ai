@@ -127,6 +127,136 @@ JARVIS AI • PERSONAL ASSISTANT • VERSION 1.0
 
 <script>
 
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const statusText = document.getElementById("status");
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "msg " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+
+  speech.lang = /[\u0980-\u09FF]/.test(text)
+    ? "bn-BD"
+    : "en-US";
+
+  speech.rate = 0.95;
+  speech.pitch = 1;
+
+  speechSynthesis.speak(speech);
+}
+
+function getReply(message) {
+  const q = message.toLowerCase().trim();
+
+  if (q.includes("হ্যালো") || q.includes("হাই") ||
+      q.includes("hello") || q.includes("hi")) {
+    return "হ্যালো! আমি জার্ভিস। তোমাকে কীভাবে সাহায্য করতে পারি?";
+  }
+
+  if (q.includes("তোমার নাম") || q.includes("your name")) {
+    return "আমার নাম JARVIS। আমি তোমার পার্সোনাল অ্যাসিস্ট্যান্ট।";
+  }
+
+  if (q.includes("কেমন আছ") || q.includes("how are you")) {
+    return "আমি ভালো আছি। তোমার সঙ্গে কথা বলতে প্রস্তুত!";
+  }
+
+  if (q.includes("সময়") || q.includes("time")) {
+    return "এখন সময় " + new Date().toLocaleTimeString("bn-BD");
+  }
+
+  if (q.includes("তারিখ") || q.includes("date")) {
+    return "আজ " + new Date().toLocaleDateString("bn-BD");
+  }
+
+  if (q.includes("তোমাকে কে বানিয়েছে") ||
+      q.includes("who made you")) {
+    return "আমাকে তোমার JARVIS AI প্রজেক্টের জন্য তৈরি করা হচ্ছে।";
+  }
+
+  if (q.includes("ধন্যবাদ") || q.includes("thank")) {
+    return "তোমাকে স্বাগতম! সবসময় সাহায্য করতে প্রস্তুত।";
+  }
+
+  if (q.includes("বিদায়") || q.includes("bye")) {
+    return "আবার কথা হবে। ভালো থেকো!";
+  }
+
+  return "দুঃখিত! আমার Real AI Brain এখনো সংযুক্ত হয়নি। এই মুহূর্তে আমি সাধারণ কিছু কমান্ড বুঝতে পারি।";
+}
+
+function sendMessage() {
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addMessage(text, "user");
+  input.value = "";
+
+  const reply = getReply(text);
+
+  setTimeout(function() {
+    addMessage(reply, "bot");
+    speak(reply);
+  }, 400);
+}
+
+input.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    sendMessage();
+  }
+});
+
+function startVoice() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Voice recognition এই Browser-এ Support করছে না। Chrome ব্যবহার করো।");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "bn-BD";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  statusText.textContent = "● LISTENING...";
+
+  recognition.onresult = function(event) {
+    const spokenText = event.results[0][0].transcript;
+    input.value = spokenText;
+    sendMessage();
+  };
+
+  recognition.onerror = function() {
+    statusText.textContent = "● VOICE ERROR";
+  };
+
+  recognition.onend = function() {
+    if (statusText.textContent === "● LISTENING...") {
+      statusText.textContent = "● SYSTEM ONLINE";
+    }
+  };
+
+  recognition.start();
+}
+
 </script>
 
 </body>
